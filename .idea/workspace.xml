@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="03182daf-9682-4073-bafb-c05e4f182218" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/claudeCodeTabState.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/InvoiceApplication.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/Main.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/config/AIConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/controller/InvoiceController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/controller/PageController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/dto/InvoiceSubmitRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/dto/VerificationResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/entity/ContractExtraction.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/entity/InvoiceRequest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/entity/VerificationResult.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/repository/ContractExtractionRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/repository/InvoiceRequestRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/repository/VerificationResultRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/service/AIExtractionService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/service/ContractParserService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/service/InvoiceService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/competition/invoice/service/VerificationService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/application.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/static/style.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/templates/detail.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/templates/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/templates/review.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/011f0f79-b06b-4305-a0f9-967e76416660.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/04d19c20-2cec-4350-b5ae-cf8f0a190359.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/0a2b4fef-e64c-4ce7-988c-9093341c7d49.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/180e9634-50ce-4732-8cec-5e1997c16c92.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/3939cbab-6eac-44c5-8889-30afd509608a.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/42d1d110-4d76-41b3-a5fd-b1743eeea56e.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/6a2dcdd9-0005-44e6-8002-9de91eb105aa.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/6ca323a4-e195-4214-974c-61fa5725d978.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/7423ed62-0de0-431a-894e-a77ac2bd53ce.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/7824a1d2-6e6c-4796-8ec1-c52623652511.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/93c6d95b-1ab8-4a01-aace-3e3156ff2bdf.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/a35198ce-2bb5-4e86-8604-874f66d567db.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/b486b4b9-3204-46dd-86a0-e8d0ec2899de.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/c19545ab-e154-4dff-8600-077854c8b3aa.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/fb3272c5-e05a-48be-bd57-d8a5203dfc4a.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/uploads/contracts/合同.pdf" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 8
+}]]></component>
+  <component name="ProjectId" id="3GBJZsHZ3Cq8jlWCVKKP6jyi1oj" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_ADD_EXTERNAL_FILES": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "Spring Boot.InvoiceApplication.executor": "Debug",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RunManager">
+    <configuration name="InvoiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="invoice" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.competition.invoice.InvoiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="03182daf-9682-4073-bafb-c05e4f182218" name="Changes" comment="" />
+      <created>1783439092533</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1783439092533</updated>
+      <workItem from="1783439093749" duration="6353000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/controller/InvoiceController.java</url>
+          <line>56</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/ContractParserService.java</url>
+          <line>58</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/ContractParserService.java</url>
+          <line>76</line>
+          <option name="timeStamp" value="3" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/InvoiceService.java</url>
+          <line>74</line>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/InvoiceService.java</url>
+          <line>93</line>
+          <option name="timeStamp" value="5" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/ContractParserService.java</url>
+          <line>53</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/InvoiceService.java</url>
+          <line>114</line>
+          <option name="timeStamp" value="7" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/AIExtractionService.java</url>
+          <line>50</line>
+          <option name="timeStamp" value="8" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/com/competition/invoice/service/AIExtractionService.java</url>
+          <line>55</line>
+          <option name="timeStamp" value="9" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

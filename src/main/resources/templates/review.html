@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审核列表 - AI 智能开票审核系统</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>🧾 AI 智能开票审核系统</h1>
+                <p class="subtitle">审核记录与统计分析</p>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link">提交申请</a>
+                <a href="/review" class="nav-link active">审核列表</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <!-- 统计卡片 -->
+            <div class="stats-row" th:if="${totalCount > 0}">
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${totalCount}">0</div>
+                    <div class="stat-label">总申请数</div>
+                </div>
+                <div class="stat-card stat-pass">
+                    <div class="stat-number" th:text="${passCount}">0</div>
+                    <div class="stat-label">✅ 自动通过</div>
+                </div>
+                <div class="stat-card stat-review">
+                    <div class="stat-number" th:text="${reviewCount}">0</div>
+                    <div class="stat-label">⚠️ 人工复核</div>
+                </div>
+                <div class="stat-card stat-reject">
+                    <div class="stat-number" th:text="${rejectCount}">0</div>
+                    <div class="stat-label">❌ 已驳回</div>
+                </div>
+            </div>
+
+            <!-- 审核列表 -->
+            <div class="card">
+                <h2 class="card-title">📋 审核记录</h2>
+
+                <div th:if="${requests == null || requests.isEmpty()}" class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>暂无开票申请记录</p>
+                    <a href="/" class="btn btn-primary">提交第一份申请</a>
+                </div>
+
+                <table class="data-table" th:if="${requests != null && !requests.isEmpty()}">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>购买方</th>
+                            <th>开票金额</th>
+                            <th>发票税率</th>
+                            <th>合同税率</th>
+                            <th>审核结论</th>
+                            <th>置信度</th>
+                            <th>提交时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${requests}">
+                            <td th:text="${r.requestId}">1</td>
+                            <td th:text="${r.buyerName}">-</td>
+                            <td th:text="${#numbers.formatDecimal(r.invoiceAmount, 0, 'COMMA', 2, 'POINT')} + ' 元'">-</td>
+                            <td th:text="${r.invoiceTaxRate} + '%'">-</td>
+                            <td>
+                                <span th:if="${r.contractTaxRate != null}" th:text="${r.contractTaxRate} + '%'">-</span>
+                                <span th:unless="${r.contractTaxRate != null}" class="text-muted">未识别</span>
+                            </td>
+                            <td>
+                                <span th:class="'badge badge-' + (${r.overallVerdict == 'PASS'} ? 'pass' : (${r.overallVerdict == 'REJECT'} ? 'reject' : (${r.overallVerdict == 'REVIEW'} ? 'review' : 'pending')))"
+                                      th:text="${r.overallVerdict == 'PASS'} ? '✅ 通过' : (${r.overallVerdict == 'REJECT'} ? '❌ 驳回' : (${r.overallVerdict == 'REVIEW'} ? '⚠️ 复核' : '⏳ 待审'))">
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${r.confidence != null}"
+                                      th:text="${#numbers.formatDecimal(r.confidence * 100, 1, 'POINT', 0, 'POINT')} + '%'">-</span>
+                                <span th:unless="${r.confidence != null}" class="text-muted">-</span>
+                            </td>
+                            <td th:text="${r.submittedAt != null ? #temporals.format(r.submittedAt, 'MM-dd HH:mm') : '-'}">-</td>
+                            <td>
+                                <a th:href="@{/review/{id}(id=${r.requestId})}" class="btn btn-sm btn-outline">详情</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>AI 智能开票审核系统 v1.0 | 财务 AI 挑战赛作品</p>
+        </footer>
+    </div>
+</body>
+</html>

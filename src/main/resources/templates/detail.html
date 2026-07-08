@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审核详情 - AI 智能开票审核系统</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>🧾 AI 智能开票审核系统</h1>
+                <p class="subtitle" th:text="'审核详情 #' + ${detail?.requestId}">审核详情</p>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link">提交申请</a>
+                <a href="/review" class="nav-link active">审核列表</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <!-- 错误提示 -->
+            <div class="card" th:if="${error != null}">
+                <div class="verdict-card verdict-reject">
+                    <h3>❌ 加载失败</h3>
+                    <p th:text="${error}"></p>
+                    <a href="/review" class="btn btn-primary">返回列表</a>
+                </div>
+            </div>
+
+            <!-- 详情内容 -->
+            <th:block th:if="${detail != null}">
+                <!-- 审核结论 -->
+                <div class="card"
+                     th:classappend="${detail.overallVerdict == 'PASS'} ? 'card-pass' : (${detail.overallVerdict == 'REJECT'} ? 'card-reject' : 'card-review')">
+                    <div class="verdict-header-large">
+                        <div class="verdict-main">
+                            <span class="verdict-emoji-large"
+                                  th:text="${detail.overallVerdict == 'PASS'} ? '✅' : (${detail.overallVerdict == 'REJECT'} ? '❌' : '⚠️')">✅</span>
+                            <div>
+                                <h2 th:text="${detail.overallVerdict == 'PASS'} ? '审核通过 - 可自动开票' : (${detail.overallVerdict == 'REJECT'} ? '审核驳回' : '需人工复核')">审核通过</h2>
+                                <p class="verdict-meta">
+                                    状态：<span th:text="${detail.status}">APPROVED</span> |
+                                    AI 置信度：<strong th:text="${detail.confidence != null ? #numbers.formatDecimal(detail.confidence * 100, 1, 'POINT', 0, 'POINT') + '%' : 'N/A'}">95%</strong> |
+                                    提交时间：<span th:text="${detail.submittedAt != null ? #temporals.format(detail.submittedAt, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 比对详情表格 -->
+                <div class="card">
+                    <h3 class="card-title">📊 合同 vs 发票逐项比对</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>比对项</th>
+                                <th>合同（AI 从合同中提取）</th>
+                                <th>发票（销售填写）</th>
+                                <th>比对结果</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>购买方</strong></td>
+                                <td th:text="${detail.buyerName} ?: '未识别'">-</td>
+                                <td th:text="${detail.buyerName}">-</td>
+                                <td>
+                                    <span th:if="${detail.companyMatch}" class="text-success">✅ 匹配</span>
+                                    <span th:unless="${detail.companyMatch}" class="text-danger">⚠️ 待确认</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>销售方</strong></td>
+                                <td th:text="${detail.sellerName} ?: '未识别'">-</td>
+                                <td th:text="${detail.sellerName}">-</td>
+                                <td>
+                                    <span th:if="${detail.companyMatch}" class="text-success">✅ 匹配</span>
+                                    <span th:unless="${detail.companyMatch}" class="text-danger">⚠️ 待确认</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>税率</strong></td>
+                                <td>
+                                    <span th:if="${detail.contractTaxRate != null}"
+                                          th:text="${detail.contractTaxRate} + '%'"
+                                          class="highlight">-</span>
+                                    <span th:unless="${detail.contractTaxRate != null}" class="text-muted">未识别</span>
+                                </td>
+                                <td th:text="${detail.invoiceTaxRate} + '%'">-</td>
+                                <td>
+                                    <span th:if="${detail.taxRateMatch}" class="text-success">✅ 一致</span>
+                                    <span th:unless="${detail.taxRateMatch}" class="text-danger">❌ 不一致</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>金额</strong></td>
+                                <td>
+                                    <span th:if="${detail.contractAmount != null}"
+                                          th:text="${#numbers.formatDecimal(detail.contractAmount, 0, 'COMMA', 2, 'POINT')} + ' 元'"
+                                          class="highlight">-</span>
+                                    <span th:unless="${detail.contractAmount != null}" class="text-muted">未识别</span>
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(detail.invoiceAmount, 0, 'COMMA', 2, 'POINT')} + ' 元'">-</td>
+                                <td>
+                                    <span th:if="${detail.amountMatch}" class="text-success">✅ 一致</span>
+                                    <span th:unless="${detail.amountMatch}" class="text-danger">❌ 不一致</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>合同税率类型</strong></td>
+                                <td th:text="${detail.contractTaxType} ?: '未识别'">-</td>
+                                <td>-</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>商品/服务</strong></td>
+                                <td th:text="${detail.goodsDescription} ?: '未识别'">-</td>
+                                <td th:text="${detail.goodsDescription} ?: '-'">-</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 合同关键条款 -->
+                <div class="card" th:if="${detail.keyClauseText != null}">
+                    <h3 class="card-title">📌 合同关键条款（AI 提取 · 可溯源）</h3>
+                    <blockquote class="clause-quote" th:text="${detail.keyClauseText}"></blockquote>
+                    <p class="text-muted" th:if="${detail.extractionConfidence != null}">
+                        AI 提取置信度：<strong th:text="${#numbers.formatDecimal(detail.extractionConfidence * 100, 1, 'POINT', 0, 'POINT')} + '%'">95%</strong>
+                    </p>
+                </div>
+
+                <!-- 审核说明 -->
+                <div class="card" th:if="${detail.detailNote != null}">
+                    <h3 class="card-title">📝 审核详细说明</h3>
+                    <div class="detail-text" th:utext="${#strings.replace(detail.detailNote, '&#10;', '&lt;br&gt;')}"></div>
+                </div>
+
+                <!-- AI 建议 -->
+                <div class="card card-suggestion" th:if="${detail.suggestion != null}">
+                    <h3 class="card-title">💡 AI 建议</h3>
+                    <p th:text="${detail.suggestion}"></p>
+                </div>
+
+                <!-- 风险项 -->
+                <div class="card card-warning" th:if="${detail.riskItems != null && !detail.riskItems.isEmpty()}">
+                    <h3 class="card-title">⚠️ 风险提示</h3>
+                    <ul>
+                        <li th:each="risk : ${detail.riskItems}" th:text="${risk}"></li>
+                    </ul>
+                </div>
+
+                <!-- 合同文件信息 -->
+                <div class="card">
+                    <h3 class="card-title">📎 附件信息</h3>
+                    <p>合同文件：<strong th:text="${detail.contractFileName}">contract.pdf</strong></p>
+                </div>
+
+                <!-- 返回 -->
+                <div class="form-actions">
+                    <a href="/review" class="btn btn-secondary">← 返回审核列表</a>
+                    <a href="/" class="btn btn-primary">提交新申请</a>
+                </div>
+            </th:block>
+        </main>
+
+        <footer class="footer">
+            <p>AI 智能开票审核系统 v1.0 | 财务 AI 挑战赛作品</p>
+        </footer>
+    </div>
+</body>
+</html>

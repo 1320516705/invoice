@@ -1,0 +1,58 @@
+server:
+  port: 8080
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+spring:
+  application:
+    name: ai-invoice-verification
+
+  # H2 in-memory database (switch to MySQL for production)
+  datasource:
+    url: jdbc:h2:mem:invoice_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # JPA
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.H2Dialect
+
+  # Thymeleaf
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+
+# AI Configuration
+ai:
+  # DeepSeek API (Anthropic-compatible endpoint)
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:sk-c4b9fa5a7efd4a0eae955cefc8f6e9dc}
+    base-url: https://api.deepseek.com/anthropic
+    model: deepseek-v4-pro
+    max-tokens: 4096
+  # Demo mode: when no API key, use mock AI responses for demonstration
+  demo-mode: ${AI_DEMO_MODE:false}
+
+# File upload
+upload:
+  contract-dir: ./uploads/contracts
+
+# Logging
+logging:
+  level:
+    com.competition.invoice: DEBUG
+    org.springframework.web: INFO

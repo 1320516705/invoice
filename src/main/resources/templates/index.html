@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能开票审核系统</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🧾 AI 智能开票审核系统</h1>
+                <p class="subtitle">上传合同 → AI 自动提取税率 → 智能比对 → 自动审核</p>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link active">提交申请</a>
+                <a href="/review" class="nav-link">审核列表</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="card">
+                <h2 class="card-title">📝 提交开票申请</h2>
+                <p class="card-desc">填写发票信息并上传合同，AI 将自动审核发票与合同的一致性。</p>
+
+                <form id="invoiceForm" enctype="multipart/form-data">
+                    <!-- 发票信息 -->
+                    <div class="form-section">
+                        <h3>发票信息</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sellerName">销售方名称 <span class="required">*</span></label>
+                                <input type="text" id="sellerName" name="sellerName" required
+                                       placeholder="例如：北京智达科技有限公司">
+                            </div>
+                            <div class="form-group">
+                                <label for="buyerName">购买方名称 <span class="required">*</span></label>
+                                <input type="text" id="buyerName" name="buyerName" required
+                                       placeholder="例如：上海明远商贸有限公司">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoiceAmount">开票金额（元） <span class="required">*</span></label>
+                                <input type="number" id="invoiceAmount" name="invoiceAmount" required
+                                       step="0.01" min="0.01" placeholder="例如：113000">
+                            </div>
+                            <div class="form-group">
+                                <label for="taxRate">税率（%） <span class="required">*</span></label>
+                                <select id="taxRate" name="taxRate" required>
+                                    <option value="">请选择税率</option>
+                                    <option value="13">13% - 一般纳税人货物/加工修理</option>
+                                    <option value="9">9% - 交通运输/建筑/不动产</option>
+                                    <option value="6">6% - 现代服务业</option>
+                                    <option value="3">3% - 小规模纳税人</option>
+                                    <option value="1">1% - 小规模纳税人（优惠）</option>
+                                    <option value="0">0% - 出口/免税</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoiceType">发票类型</label>
+                                <select id="invoiceType" name="invoiceType">
+                                    <option value="增值税专用发票">增值税专用发票</option>
+                                    <option value="增值税普通发票">增值税普通发票</option>
+                                    <option value="增值税电子发票">增值税电子发票</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="createdBy">提交人</label>
+                                <input type="text" id="createdBy" name="createdBy" placeholder="销售代表姓名">
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="goodsDescription">商品/服务描述</label>
+                            <textarea id="goodsDescription" name="goodsDescription" rows="2"
+                                      placeholder="描述开具发票对应的商品或服务内容..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 合同上传 -->
+                    <div class="form-section">
+                        <h3>📎 上传合同文件</h3>
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" id="contractFile" name="contractFile"
+                                   accept=".pdf" required hidden>
+                            <div class="upload-placeholder" onclick="document.getElementById('contractFile').click()">
+                                <div class="upload-icon">📄</div>
+                                <div class="upload-text">
+                                    <strong>点击上传合同 PDF</strong>
+                                    <span>或拖拽文件到此处</span>
+                                </div>
+                                <div class="upload-hint">支持 PDF 格式，文件大小不超过 20MB</div>
+                            </div>
+                            <div class="upload-preview" id="uploadPreview" style="display:none;">
+                                <span class="file-icon">📑</span>
+                                <span class="file-name" id="fileName"></span>
+                                <button type="button" class="btn-remove" onclick="removeFile()">✕</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            🤖 提交并 AI 审核
+                        </button>
+                        <button type="reset" class="btn btn-secondary" onclick="removeFile()">
+                            重置
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 审核结果展示区 -->
+                <div id="resultArea" class="result-area" style="display:none;"></div>
+
+                <!-- Loading -->
+                <div id="loadingArea" class="loading-area" style="display:none;">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">
+                        <strong>AI 正在审核中...</strong>
+                        <span id="loadingStep">正在解析合同文件</span>
+                    </div>
+                    <div class="loading-steps">
+                        <div class="step active" id="step1">① 解析合同</div>
+                        <div class="step" id="step2">② AI 提取关键字段</div>
+                        <div class="step" id="step3">③ AI 比对审核</div>
+                        <div class="step" id="step4">④ 生成审核结论</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 流程说明卡片 -->
+            <div class="flow-cards">
+                <div class="flow-card">
+                    <div class="flow-icon">📤</div>
+                    <h4>1. 销售提交申请</h4>
+                    <p>填写发票信息并上传合同 PDF</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-card">
+                    <div class="flow-icon">🔍</div>
+                    <h4>2. AI 提取税率</h4>
+                    <p>从合同中自动识别税率、金额等关键字段</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-card">
+                    <div class="flow-icon">⚖️</div>
+                    <h4>3. AI 智能比对</h4>
+                    <p>逐项比对发票与合同，给出审核结论</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-card">
+                    <div class="flow-icon">✅</div>
+                    <h4>4. 自动决策</h4>
+                    <p>通过/驳回/升级人工复核</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>AI 智能开票审核系统 v1.0 | 财务 AI 挑战赛作品</p>
+        </footer>
+    </div>
+
+    <script th:inline="javascript">
+        // 文件选择
+        const fileInput = document.getElementById('contractFile');
+        const uploadPreview = document.getElementById('uploadPreview');
+        const uploadPlaceholder = document.querySelector('.upload-placeholder');
+        const fileName = document.getElementById('fileName');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                fileName.textContent = this.files[0].name;
+                uploadPreview.style.display = 'flex';
+                uploadPlaceholder.style.display = 'none';
+            }
+        });
+
+        function removeFile() {
+            fileInput.value = '';
+            uploadPreview.style.display = 'none';
+            uploadPlaceholder.style.display = 'block';
+        }
+
+        // 拖拽上传
+        const uploadArea = document.getElementById('uploadArea');
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+
+        // 表单提交
+        const form = document.getElementById('invoiceForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingArea = document.getElementById('loadingArea');
+        const resultArea = document.getElementById('resultArea');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // 显示加载状态
+            loadingArea.style.display = 'block';
+            resultArea.style.display = 'none';
+            submitBtn.disabled = true;
+
+            // 模拟步骤进度
+            const steps = ['step1', 'step2', 'step3', 'step4'];
+            const loadingStep = document.getElementById('loadingStep');
+            const stepTexts = [
+                '正在解析合同文件...',
+                'AI 正在提取合同税率与关键字段...',
+                'AI 正在比对发票与合同信息...',
+                '正在生成审核结论...'
+            ];
+            let stepIndex = 0;
+            const stepInterval = setInterval(() => {
+                if (stepIndex < steps.length) {
+                    if (stepIndex > 0) {
+                        document.getElementById(steps[stepIndex - 1]).classList.remove('active');
+                        document.getElementById(steps[stepIndex - 1]).classList.add('done');
+                    }
+                    document.getElementById(steps[stepIndex]).classList.add('active');
+                    loadingStep.textContent = stepTexts[stepIndex];
+                    stepIndex++;
+                }
+            }, 1500);
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/api/invoice/submit', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                clearInterval(stepInterval);
+                loadingArea.style.display = 'none';
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    showError(err.message || '提交失败');
+                    return;
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    showResult(result.data);
+                } else {
+                    showError(result.message);
+                }
+            } catch (err) {
+                clearInterval(stepInterval);
+                loadingArea.style.display = 'none';
+                showError('网络异常: ' + err.message);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        function showResult(data) {
+            resultArea.style.display = 'block';
+
+            const verdictClass = data.overallVerdict === 'PASS' ? 'verdict-pass' :
+                                 data.overallVerdict === 'REJECT' ? 'verdict-reject' : 'verdict-review';
+            const verdictEmoji = data.overallVerdict === 'PASS' ? '✅' :
+                                 data.overallVerdict === 'REJECT' ? '❌' : '⚠️';
+            const verdictLabel = data.overallVerdict === 'PASS' ? '审核通过，可自动开票' :
+                                 data.overallVerdict === 'REJECT' ? '审核驳回，请修改后重新提交' :
+                                 data.overallVerdict === 'REVIEW' ? '存在疑点，需人工复核' : '处理中';
+
+            let riskItemsHtml = '';
+            if (data.riskItems && data.riskItems.length > 0) {
+                riskItemsHtml = '<div class="risk-items"><h4>⚠️ 风险项</h4><ul>' +
+                    data.riskItems.map(item => '<li>' + escapeHtml(item) + '</li>').join('') +
+                    '</ul></div>';
+            }
+
+            resultArea.innerHTML = `
+                <div class="verdict-card ${verdictClass}">
+                    <div class="verdict-header">
+                        <span class="verdict-emoji">${verdictEmoji}</span>
+                        <div>
+                            <h3>${verdictLabel}</h3>
+                            <span class="verdict-confidence">AI 置信度：${(data.confidence * 100).toFixed(1)}%</span>
+                        </div>
+                    </div>
+
+                    <div class="comparison-table">
+                        <h4>📊 比对详情</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>比对项</th>
+                                    <th>合同（AI 提取）</th>
+                                    <th>发票（销售填写）</th>
+                                    <th>结果</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>税率</strong></td>
+                                    <td>${data.contractTaxRate != null ? data.contractTaxRate + '%' : '未识别'}</td>
+                                    <td>${data.invoiceTaxRate}%</td>
+                                    <td>${data.taxRateMatch ? '✅ 一致' : (data.taxRateMatch == null ? '—' : '❌ 不一致')}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>金额</strong></td>
+                                    <td>${data.contractAmount != null ? data.contractAmount.toLocaleString() + ' 元' : '未识别'}</td>
+                                    <td>${data.invoiceAmount.toLocaleString()} 元</td>
+                                    <td>${data.amountMatch ? '✅ 一致' : (data.amountMatch == null ? '—' : '❌ 不一致')}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>公司主体</strong></td>
+                                    <td colspan="2">${data.sellerName} → ${data.buyerName}</td>
+                                    <td>${data.companyMatch ? '✅ 一致' : (data.companyMatch == null ? '—' : '❌ 不一致')}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    ${data.keyClauseText ? `
+                    <div class="clause-box">
+                        <h4>📌 合同关键条款（可溯源）</h4>
+                        <blockquote>${escapeHtml(data.keyClauseText)}</blockquote>
+                    </div>` : ''}
+
+                    ${data.detailNote ? `
+                    <div class="detail-note">
+                        <h4>📝 审核说明</h4>
+                        <p>${escapeHtml(data.detailNote).replace(/\\n/g, '<br>')}</p>
+                    </div>` : ''}
+
+                    ${data.suggestion ? `
+                    <div class="suggestion-box">
+                        <h4>💡 AI 建议</h4>
+                        <p>${escapeHtml(data.suggestion)}</p>
+                    </div>` : ''}
+
+                    ${riskItemsHtml}
+
+                    <div class="verdict-actions">
+                        <a href="/review/${data.requestId}" class="btn btn-outline">查看完整详情</a>
+                        <a href="/review" class="btn btn-secondary">查看审核列表</a>
+                        <button class="btn btn-primary" onclick="location.reload()">提交新申请</button>
+                    </div>
+                </div>
+            `;
+
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            resultArea.style.display = 'block';
+            resultArea.innerHTML = `
+                <div class="verdict-card verdict-reject">
+                    <div class="verdict-header">
+                        <span class="verdict-emoji">❌</span>
+                        <div>
+                            <h3>处理失败</h3>
+                            <span>${escapeHtml(message)}</span>
+                        </div>
+                    </div>
+                    <div class="verdict-actions">
+                        <button class="btn btn-primary" onclick="location.reload()">重试</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
